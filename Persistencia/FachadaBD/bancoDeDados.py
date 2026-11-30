@@ -35,7 +35,7 @@ class BancoDados:
             port=os.getenv("DB_PORT", "5432"),
             database=os.getenv("DB_NAME", "gerenciador_projetos"),
             user=os.getenv("DB_USER", "postgres"),
-            password=os.getenv("DB_PASSWORD", "postgres")
+            password=os.getenv("DB_PASSWORD", "1234")
         )
         # Desativa autocommit para permitir controle manual de transacoes (commit/rollback)
         self.__conexao.autocommit = False
@@ -357,6 +357,10 @@ class BancoDados:
     # OPERACOES DO MURAL DE AVISOS (Tabela aviso - Historia de Usuario 1)
     # =========================================================================
 
+    # =========================================================================
+    # OPERACOES DO MURAL DE AVISOS (Tabela aviso - Historia de Usuario 1)
+    # =========================================================================
+
     def registrar_aviso(self, aviso: Aviso) -> int:
         """Grava um novo comunicado do gerente no mural de avisos do projeto."""
         cursor = self.__conexao.cursor()
@@ -385,6 +389,40 @@ class BancoDados:
         finally:
             cursor.close()
 
+    def buscar_aviso(self, id_aviso: int) -> Aviso:
+        """Busca um aviso especifico pelo seu ID no PostgreSQL."""
+        cursor = self.__conexao.cursor()
+        try:
+            cursor.execute(
+                "SELECT id, titulo, texto, data, email_gerente, id_projeto FROM aviso WHERE id = %s",
+                (id_aviso,)
+            )
+            row = cursor.fetchone()
+            if not row:
+                return None
+
+            aid, titulo, texto, data, email_gerente, id_projeto = row
+            gerente = self.buscar_usuario(email_gerente)
+            projeto = self.buscar_projeto(id_projeto)
+            return Aviso(id=aid, titulo=titulo, texto=texto, data=data, gerente=gerente, projeto=projeto)
+        finally:
+            cursor.close()
+
+    def atualizar_aviso(self, aviso: Aviso):
+        """Atualiza o titulo e o texto de um aviso existente no PostgreSQL."""
+        cursor = self.__conexao.cursor()
+        try:
+            cursor.execute(
+                "UPDATE aviso SET titulo = %s, texto = %s WHERE id = %s",
+                (aviso.get_titulo(), aviso.get_texto(), aviso.get_id())
+            )
+            self.__conexao.commit()
+        except Exception as e:
+            self.__conexao.rollback()
+            raise e
+        finally:
+            cursor.close()
+
     def buscar_avisos_por_projeto(self, projeto: Projeto) -> list:
         """Retorna os avisos publicados em um projeto ordenados do mais recente para o mais antigo."""
         cursor = self.__conexao.cursor()
@@ -396,7 +434,9 @@ class BancoDados:
             avisos = []
             for aid, titulo, texto, data, email_gerente in cursor.fetchall():
                 gerente = self.buscar_usuario(email_gerente)
-                avisos.append(Aviso(titulo, texto, gerente, projeto, data=data, id_aviso=aid))
+                avisos.append(
+                    Aviso(id=aid, titulo=titulo, texto=texto, data=data, gerente=gerente, projeto=projeto)
+                )
             return avisos
         finally:
             cursor.close()

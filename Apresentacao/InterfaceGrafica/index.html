@@ -127,7 +127,7 @@
         <h2 id="titulo-projeto-atual"></h2>
         <h4 id="info-carga-integrante" class="hidden" style="color: #007bff; margin-top: -10px; margin-bottom: 20px;"></h4>
 
-        <!-- NOVO (HU 2): PAINEL DE PROGRESSO DO PROJETO -->
+        <!-- PAINEL DE PROGRESSO DO PROJETO (Visivel para o Gerente) -->
         <div id="painel-progresso" class="hidden" style="background-color: #e9ecef; padding: 12px 15px; border-radius: 5px; margin-bottom: 20px;">
             <h3 style="margin-top: 0;">Andamento do Projeto</h3>
             <p style="margin: 5px 0;"><strong>Tarefas Concluídas:</strong> <span id="pct-concluida">0</span>% (<span id="qtd-concluidas">0/0</span>)</p>
@@ -424,7 +424,7 @@
                 listaTarefas.innerHTML += `<li><strong>${t.titulo}</strong> - Status: ${t.status} | Estimativa: ${t.estimativa} | Carga: ${t.carga}</li>`;
             });
 
-            // Preenche o painel de progresso (apenas para o Gerente)
+            // Atualiza o painel de progresso para o Gerente
             const painelProgresso = document.getElementById('painel-progresso');
             if (projeto.papel_usuario === 'Gerente' && projeto.progresso) {
                 document.getElementById('pct-concluida').innerText = projeto.progresso.porcentagem_concluida;

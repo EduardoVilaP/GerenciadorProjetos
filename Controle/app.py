@@ -20,8 +20,12 @@ while BASE_DIR and not os.path.exists(os.path.join(BASE_DIR, 'Dominio')):
 
 # Adiciona diretorios ao sys.path
 sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Equipe'))
+sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Equipe', 'Gerente'))
 sys.path.append(os.path.join(BASE_DIR, 'Dominio'))
+sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Projeto'))
+sys.path.append(os.path.join(BASE_DIR, 'Controle', 'ControladorAvisos'))
 sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Projeto', 'Tarefa'))
+sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Projeto', 'Aviso'))
 sys.path.append(os.path.join(BASE_DIR, 'Persistencia', 'FachadaBD'))
 sys.path.append(os.path.join(BASE_DIR, 'Controle'))
 sys.path.append(os.path.join(BASE_DIR, 'SistemaLogin'))
@@ -34,6 +38,7 @@ from SistemaLogin.autenticacao import ServicoAutenticacao
 from ControladorEquipe.controlador_equipe import ControladorEquipe
 from ControladorTarefas.controlador_tarefa import ControladorTarefa
 from ControladorProjetos.controlador_projetos import ControladorProjeto
+from ControladorAvisos.controlador_avisos import ControladorAvisos
 from Algoritmos.GrafoDependencia.grafo import GrafoDependencias
 from Projeto.Relatorio.relatorio import Relatorio
 
@@ -46,8 +51,9 @@ servico_autenticacao = ServicoAutenticacao(banco)
 controle_equipe = ControladorEquipe(banco)
 controle_tarefa = ControladorTarefa(banco, grafo)
 controle_projeto = ControladorProjeto(banco)
+controle_aviso = ControladorAvisos(banco)
 
-# Registra o Gerente Padrao apenas se ainda nao existir no PostgreSQL
+# Configura e registra um Gerente Padrao inicial no PostgreSQL caso ainda nao exista
 if not banco.buscar_usuario("admin@projeto.com"):
     admin = Gerente(nome="Admin", senha="123", email="admin@projeto.com")
     banco.registrar_usuario(admin)
@@ -146,7 +152,7 @@ def listar_tarefas():
 
 @app.route('/api/tarefas', methods=['POST'])
 def criar_tarefa():
-    """Endpoint POST para criar uma nova tarefa e vinculá-la ao projeto no PostgreSQL."""
+    """Endpoint POST para criar uma nova tarefa e vincula-la ao projeto no PostgreSQL."""
     dados = request.json or {}
     email_solicitante = dados.get('usuario_logado')
     id_projeto = dados.get('id_projeto')
@@ -169,7 +175,7 @@ def criar_tarefa():
 
 @app.route('/api/tarefas/<int:id_tarefa>/dependencias', methods=['POST'])
 def vincular_dependencias_tarefa(id_tarefa):
-    """Endpoint POST para vincular novas dependências/pré-requisitos a uma tarefa existente."""
+    """Endpoint POST para vincular novas dependencias/pre-requisitos a uma tarefa existente."""
     dados = request.json or {}
     email_solicitante = dados.get('usuario_logado')
 
@@ -292,6 +298,7 @@ def vincular_integrante_projeto(id_projeto):
 
 @app.route('/api/projetos/<int:id_projeto>/tarefas/<int:id_tarefa>/atribuir', methods=['POST'])
 def rota_atribuir_tarefa(id_projeto, id_tarefa):
+    """Endpoint POST para atribuir tarefa manual ou automaticamente a um integrante."""
     dados = request.json or {}
     email_gerente = dados.get('usuario_logado')
     email_integrante = dados.get('email_integrante')
@@ -313,6 +320,7 @@ def rota_atribuir_tarefa(id_projeto, id_tarefa):
 
 @app.route('/api/tarefas/<int:id_tarefa>/status', methods=['POST'])
 def rota_atualizar_status(id_tarefa):
+    """Endpoint POST para atualizar o status de uma tarefa e registrar relatorio de conclusao."""
     dados = request.json or {}
     novo_status = dados.get('novo_status')
     texto_relatorio = dados.get('texto_relatorio')
@@ -331,20 +339,29 @@ def rota_atualizar_status(id_tarefa):
     return jsonify(resposta), status_code
 
 
-@app.route("/api/projetos/<int:id_projeto>/avisos", methods=["POST"])
-def criar_aviso_projeto(id_projeto):
-    dados = request.get_json() or {}
-    email_gerente = dados.get("email_gerente")
-    titulo = dados.get("titulo")
-    texto = dados.get("texto")
+# ==========================================
+# ROTAS DE AVISOS (HU 1)
+# ==========================================
 
-    projeto = banco.buscar_projeto(id_projeto)
-    gerente = banco.buscar_usuario(email_gerente)
+@app.route('/api/projetos/<int:id_projeto>/avisos', methods=['GET'])
+def listar_avisos(id_projeto):
+    """Endpoint GET para carregar os avisos publicados no mural do projeto."""
+    email_usuario = request.args.get('usuario_logado')
+    resposta, status_code = controle_aviso.listar_avisos_projeto(id_projeto, email_usuario)
+    return jsonify(resposta), status_code
 
-    if not projeto or not gerente:
-        return jsonify({"erro": "Projeto ou gerente não encontrado."}), 404
 
-    resposta, status_code = controle_projeto.publicar_aviso(projeto, titulo, texto, gerente)
+@app.route('/api/avisos', methods=['POST'])
+def criar_aviso():
+    """Endpoint POST para o gerente publicar um novo aviso no mural do projeto."""
+    dados = request.json or {}
+    resposta, status_code = controle_aviso.criar_aviso(
+        email_solicitante=dados.get('usuario_logado'),
+        id_projeto=dados.get('id_projeto'),
+        titulo=dados.get('titulo'),
+        texto=dados.get('texto'),
+        data=dados.get('data'),
+    )
     return jsonify(resposta), status_code
 
 
