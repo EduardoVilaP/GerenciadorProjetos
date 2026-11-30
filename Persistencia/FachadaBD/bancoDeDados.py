@@ -35,7 +35,7 @@ class BancoDados:
             port=os.getenv("DB_PORT", "5432"),
             database=os.getenv("DB_NAME", "gerenciador_projetos"),
             user=os.getenv("DB_USER", "postgres"),
-            password=os.getenv("DB_PASSWORD", "1234")
+            password=os.getenv("DB_PASSWORD", "postgres")
         )
         # Desativa autocommit para permitir controle manual de transacoes (commit/rollback)
         self.__conexao.autocommit = False
