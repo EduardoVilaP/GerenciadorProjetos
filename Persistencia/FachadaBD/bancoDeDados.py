@@ -1,7 +1,9 @@
 """
 Modulo que define a classe BancoDados utilizando o padrao Singleton
-para gerenciar o armazenamento em memoria de usuarios e tarefas durante a execucao.
+para gerenciar o armazenamento em memoria de usuarios, tarefas, projetos e avisos
+durante a execucao.
 """
+
 
 class BancoDados:
     """Implementa um repositorio centralizado em memoria utilizando o padrao Singleton."""
@@ -13,7 +15,7 @@ class BancoDados:
         if cls.instancia is None:
             cls.instancia = super().__new__(cls)
 
-            #Criando dicionarios para guardar os usuarios totais, os integrantes e os gerentes
+            # Criando dicionarios para guardar os usuarios totais, os integrantes e os gerentes
             cls.instancia.usuarios = {}
 
             # Dicionario para salvar as tarefas
@@ -22,11 +24,17 @@ class BancoDados:
             # Dicionário para salvar os projetos
             cls.instancia.projetos = {}
 
+            # Dicionário para salvar os avisos
+            cls.instancia.avisos = {}
+
             # ID de cada tarefa
             cls.instancia.id_tarefa_seq = 1
 
             # ID de cada projeto
             cls.instancia.id_projeto_seq = 1
+
+            # ID de cada aviso
+            cls.instancia.id_aviso_seq = 1
 
         return cls.instancia
 
@@ -50,7 +58,7 @@ class BancoDados:
     def registrar_projeto(self, projeto):
         id_projeto = self.id_projeto_seq
         self.projetos[id_projeto] = projeto
-        self.id_projeto_seq +=1
+        self.id_projeto_seq += 1
         return id_projeto
 
     def buscar_projeto(self, id_projeto):
@@ -69,3 +77,25 @@ class BancoDados:
                 projetos_usuario.append({"id": id_proj, "objeto": projeto})
 
         return projetos_usuario
+
+    def registrar_aviso(self, aviso_objeto):
+        """Registra um novo aviso no dicionario utilizando um ID sequencial e incrementa o contador."""
+        id_aviso = self.id_aviso_seq
+        self.avisos[id_aviso] = aviso_objeto
+        self.id_aviso_seq += 1
+        return id_aviso
+
+    def buscar_aviso(self, id_aviso):
+        """Busca e retorna o objeto de aviso correspondente ao ID fornecido, ou None se nao existir."""
+        return self.avisos.get(id_aviso)
+
+    def buscar_avisos_por_projeto(self, id_projeto):
+        projeto_alvo = self.projetos.get(id_projeto)
+        if projeto_alvo is None:
+            return []
+
+        avisos_projeto = []
+        for id_aviso, aviso in self.avisos.items():
+            if aviso.get_projeto() is projeto_alvo:
+                avisos_projeto.append({"id": id_aviso, "objeto": aviso})
+        return avisos_projeto

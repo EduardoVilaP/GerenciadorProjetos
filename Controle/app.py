@@ -20,8 +20,12 @@ while BASE_DIR and not os.path.exists(os.path.join(BASE_DIR, 'Dominio')):
 
 # Adiciona diretorios ao sys.path
 sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Equipe'))
+sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Equipe', 'Gerente'))
 sys.path.append(os.path.join(BASE_DIR, 'Dominio'))
+sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Projeto'))
+sys.path.append(os.path.join(BASE_DIR, 'Controle', 'ControladorAvisos'))
 sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Projeto', 'Tarefa'))
+sys.path.append(os.path.join(BASE_DIR, 'Dominio', 'Projeto', 'Aviso'))
 sys.path.append(os.path.join(BASE_DIR, 'Persistencia', 'FachadaBD'))
 sys.path.append(os.path.join(BASE_DIR, 'Controle'))
 sys.path.append(os.path.join(BASE_DIR, 'SistemaLogin'))
@@ -34,6 +38,7 @@ from SistemaLogin.autenticacao import ServicoAutenticacao
 from ControladorEquipe.controlador_equipe import ControladorEquipe
 from ControladorTarefas.controlador_tarefa import ControladorTarefa
 from ControladorProjetos.controlador_projetos import ControladorProjeto
+from ControladorAvisos.controlador_avisos import ControladorAvisos
 from Algoritmos.GrafoDependencia.grafo import GrafoDependencias
 from Projeto.Relatorio.relatorio import Relatorio
 
@@ -46,6 +51,7 @@ servico_autenticacao = ServicoAutenticacao(banco)
 controle_equipe = ControladorEquipe(banco)
 controle_tarefa = ControladorTarefa(banco, grafo)
 controle_projeto = ControladorProjeto(banco)
+controle_aviso = ControladorAvisos(banco)
 
 # Configura e registra um Gerente Padrao inicial no sistema (Opcional)
 admin = Gerente(nome="Admin", senha="123", email="admin@projeto.com")
@@ -377,6 +383,29 @@ def rota_atualizar_status(id_tarefa):
         tarefa=tarefa_obj,
         novo_status=novo_status,
         relatorio=relatorio_obj
+    )
+    return jsonify(resposta), status_code
+
+# ==========================================
+# ROTAS DE AVISOS
+# ==========================================
+
+@app.route('/api/projetos/<int:id_projeto>/avisos', methods=['GET'])
+def listar_avisos(id_projeto):
+    email_usuario = request.args.get('usuario_logado')
+    resposta, status_code = controle_aviso.listar_avisos_projeto(id_projeto, email_usuario)
+    return jsonify(resposta), status_code
+
+
+@app.route('/api/avisos', methods=['POST'])
+def criar_aviso():
+    dados = request.json or {}
+    resposta, status_code = controle_aviso.criar_aviso(
+        email_solicitante=dados.get('usuario_logado'),
+        id_projeto=dados.get('id_projeto'),
+        titulo=dados.get('titulo'),
+        texto=dados.get('texto'),
+        data=dados.get('data'),
     )
     return jsonify(resposta), status_code
 

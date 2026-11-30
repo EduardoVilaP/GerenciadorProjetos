@@ -8,7 +8,7 @@
         .section { background: #fff; border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .form-group { margin-bottom: 15px; }
         label { display: block; font-weight: bold; margin-bottom: 5px; }
-        input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        input, select, textarea { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-family: Arial, sans-serif; }
         button { background-color: #28a745; color: white; border: none; padding: 10px 15px; font-size: 16px; border-radius: 4px; cursor: pointer; }
         button:hover { background-color: #218838; }
         .btn-secundario { background-color: #007bff; margin-left: 10px; }
@@ -26,7 +26,9 @@
         .tab-buttons { margin-bottom: 15px; }
         .tab-buttons button { background-color: #6c757d; font-size: 14px; padding: 8px 12px; }
         .tab-buttons button.active { background-color: #007bff; }
-        
+        .aviso-meta { font-size: 0.85em; color: #666; margin-top: 4px; }
+        .aviso-texto { margin-top: 8px; white-space: pre-line; }
+
         /* Estilos do Seletor de Dependências */
         .checkbox-group { max-height: 150px; overflow-y: auto; border: 1px solid #ccc; border-radius: 4px; padding: 10px; background-color: #fff; }
         .checkbox-item { display: flex; align-items: center; margin-bottom: 6px; font-weight: normal; }
@@ -127,105 +129,140 @@
         <h2 id="titulo-projeto-atual"></h2>
         <h4 id="info-carga-integrante" class="hidden" style="color: #007bff; margin-top: -10px; margin-bottom: 20px;"></h4>
 
-        <h3>Tarefas do Projeto</h3>
-        <ul id="lista-tarefas-projeto"></ul>
-
-        <!-- ÁREA DE ATUALIZAÇÃO DE TAREFA (Visível quando há tarefas em andamento) -->
-        <div id="painel-atualizacao-tarefa" class="hidden">
-            <hr>
-            <h3>Concluir Tarefa</h3>
-            <div class="form-group">
-                <label for="select-tarefa-andamento">Minhas Tarefas em Andamento:</label>
-                <select id="select-tarefa-andamento">
-                    <option value="">-- Selecione uma Tarefa --</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="texto-relatorio">Relatório de Conclusão (Obrigatório):</label>
-                <textarea id="texto-relatorio" rows="4" placeholder="Descreva as atividades realizadas..."></textarea>
-            </div>
-            <button onclick="concluirTarefa()">Marcar como Concluída</button>
-            <div id="conclusao-msg" class="message"></div>
+        <!-- SUB-ABAS DO PROJETO -->
+        <div class="tab-buttons">
+            <button id="subtab-tarefas-btn" class="active" onclick="alternarSubAbaProjeto('tarefas')">Tarefas e Equipe</button>
+            <button id="subtab-avisos-btn" onclick="alternarSubAbaProjeto('avisos')">Avisos</button>
         </div>
 
-        <!-- ÁREA DO GERENTE NO PROJETO -->
-        <div id="painel-gerente-projeto" class="hidden">
-            <hr>
-            <h3>Integrantes Vinculados ao Projeto</h3>
-            <ul id="lista-integrantes-projeto"></ul>
+        <!-- SUB-ABA 1: TAREFAS E GESTÃO ATUAL (INALTERADA) -->
+        <div id="aba-conteudo-tarefas">
+            <h3>Tarefas do Projeto</h3>
+            <ul id="lista-tarefas-projeto"></ul>
 
-            <h4>Adicionar Integrante Existente ao Projeto</h4>
-            <div class="form-group">
-                <label for="select-integrante-disponivel">Selecionar Integrante da Plataforma:</label>
-                <select id="select-integrante-disponivel">
-                    <option value="">Carregando...</option>
-                </select>
-            </div>
-            <button onclick="vincularIntegranteProjeto()">Vincular ao Projeto</button>
-            <div id="integrante-msg" class="message"></div>
-
-            <hr>
-            <h3>Cadastrar Tarefa no Projeto</h3>
-            <div class="form-group">
-                <label for="tar-titulo">Título:</label>
-                <input type="text" id="tar-titulo" placeholder="Título da tarefa">
-            </div>
-            <div class="form-group">
-                <label for="tar-carga">Carga Exigida:</label>
-                <input type="number" id="tar-carga" placeholder="Ex: 5">
-            </div>
-            <div class="form-group">
-                <label for="tar-estimativa">Estimativa:</label>
-                <input type="text" id="tar-estimativa" placeholder="Ex: 3 dias">
-            </div>
-            <button onclick="criarTarefaNoProjeto()">Adicionar Tarefa</button>
-            <div id="tarefa-msg" class="message"></div>
-
-            <hr>
-            <!-- SEÇÃO ADICIONADA: VINCULAR DEPENDÊNCIAS DAS TAREFAS -->
-            <h3>Vincular Dependências a uma Tarefa</h3>
-            <div class="form-group">
-                <label for="select-tarefa-destino">Tarefa Principal (que dependerá de outras):</label>
-                <select id="select-tarefa-destino" onchange="atualizarOpcoesDependencias()">
-                    <option value="">-- Selecione uma Tarefa --</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Selecione as Tarefas Pré-requisito:</label>
-                <div id="container-checkbox-dependencias" class="checkbox-group">
-                    <em>Selecione a tarefa principal acima primeiro...</em>
+            <!-- ÁREA DE ATUALIZAÇÃO DE TAREFA (Visível quando há tarefas em andamento) -->
+            <div id="painel-atualizacao-tarefa" class="hidden">
+                <hr>
+                <h3>Concluir Tarefa</h3>
+                <div class="form-group">
+                    <label for="select-tarefa-andamento">Minhas Tarefas em Andamento:</label>
+                    <select id="select-tarefa-andamento">
+                        <option value="">-- Selecione uma Tarefa --</option>
+                    </select>
                 </div>
+                <div class="form-group">
+                    <label for="texto-relatorio">Relatório de Conclusão (Obrigatório):</label>
+                    <textarea id="texto-relatorio" rows="4" placeholder="Descreva as atividades realizadas..."></textarea>
+                </div>
+                <button onclick="concluirTarefa()">Marcar como Concluída</button>
+                <div id="conclusao-msg" class="message"></div>
             </div>
-            <button onclick="vincularDependenciasTarefa()">Vincular Dependências</button>
-            <div id="dependencia-msg" class="message"></div>
 
-            <hr>
-            <h3>Atribuir Tarefa</h3>
-            <div class="form-group">
-                <label for="select-tarefa-atribuir">Tarefa Pendente:</label>
-                <select id="select-tarefa-atribuir">
-                    <option value="">-- Selecione uma Tarefa --</option>
-                </select>
+            <!-- ÁREA DO GERENTE NO PROJETO -->
+            <div id="painel-gerente-projeto" class="hidden">
+                <hr>
+                <h3>Integrantes Vinculados ao Projeto</h3>
+                <ul id="lista-integrantes-projeto"></ul>
+
+                <h4>Adicionar Integrante Existente ao Projeto</h4>
+                <div class="form-group">
+                    <label for="select-integrante-disponivel">Selecionar Integrante da Plataforma:</label>
+                    <select id="select-integrante-disponivel">
+                        <option value="">Carregando...</option>
+                    </select>
+                </div>
+                <button onclick="vincularIntegranteProjeto()">Vincular ao Projeto</button>
+                <div id="integrante-msg" class="message"></div>
+
+                <hr>
+                <h3>Cadastrar Tarefa no Projeto</h3>
+                <div class="form-group">
+                    <label for="tar-titulo">Título:</label>
+                    <input type="text" id="tar-titulo" placeholder="Título da tarefa">
+                </div>
+                <div class="form-group">
+                    <label for="tar-carga">Carga Exigida:</label>
+                    <input type="number" id="tar-carga" placeholder="Ex: 5">
+                </div>
+                <div class="form-group">
+                    <label for="tar-estimativa">Estimativa:</label>
+                    <input type="text" id="tar-estimativa" placeholder="Ex: 3 dias">
+                </div>
+                <button onclick="criarTarefaNoProjeto()">Adicionar Tarefa</button>
+                <div id="tarefa-msg" class="message"></div>
+
+                <hr>
+                <!-- SEÇÃO ADICIONADA: VINCULAR DEPENDÊNCIAS DAS TAREFAS -->
+                <h3>Vincular Dependências a uma Tarefa</h3>
+                <div class="form-group">
+                    <label for="select-tarefa-destino">Tarefa Principal (que dependerá de outras):</label>
+                    <select id="select-tarefa-destino" onchange="atualizarOpcoesDependencias()">
+                        <option value="">-- Selecione uma Tarefa --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Selecione as Tarefas Pré-requisito:</label>
+                    <div id="container-checkbox-dependencias" class="checkbox-group">
+                        <em>Selecione a tarefa principal acima primeiro...</em>
+                    </div>
+                </div>
+                <button onclick="vincularDependenciasTarefa()">Vincular Dependências</button>
+                <div id="dependencia-msg" class="message"></div>
+
+                <hr>
+                <h3>Atribuir Tarefa</h3>
+                <div class="form-group">
+                    <label for="select-tarefa-atribuir">Tarefa Pendente:</label>
+                    <select id="select-tarefa-atribuir">
+                        <option value="">-- Selecione uma Tarefa --</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="select-modo-atribuicao">Modo de Atribuição:</label>
+                    <select id="select-modo-atribuicao" onchange="toggleModoAtribuicao()">
+                        <option value="manual">Manual (Escolher Integrante)</option>
+                        <option value="automatica">Automática (Algoritmo Escolhe)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="group-integrante-atribuicao">
+                    <label for="select-integrante-atribuicao">Selecione o Integrante:</label>
+                    <select id="select-integrante-atribuicao">
+                        <option value="">-- Selecione um Integrante --</option>
+                    </select>
+                </div>
+                
+                <button onclick="enviarAtribuicaoTarefa()">Atribuir Tarefa</button>
+                <div id="atribuicao-msg" class="message"></div>
             </div>
-            
-            <div class="form-group">
-                <label for="select-modo-atribuicao">Modo de Atribuição:</label>
-                <select id="select-modo-atribuicao" onchange="toggleModoAtribuicao()">
-                    <option value="manual">Manual (Escolher Integrante)</option>
-                    <option value="automatica">Automática (Algoritmo Escolhe)</option>
-                </select>
+        </div>
+
+        <!-- SUB-ABA 2: AVISOS DO PROJETO -->
+        <div id="aba-conteudo-avisos" class="hidden">
+            <h3>Avisos do Projeto</h3>
+            <ul id="lista-avisos-projeto"></ul>
+
+            <!-- CRIAÇÃO DE AVISO (APENAS PARA GERENTE) -->
+            <div id="painel-criar-aviso-gerente" class="hidden">
+                <hr>
+                <h3>Publicar Novo Aviso</h3>
+                <div class="form-group">
+                    <label for="aviso-titulo">Título:</label>
+                    <input type="text" id="aviso-titulo" placeholder="Título do aviso">
+                </div>
+                <div class="form-group">
+                    <label for="aviso-data">Data:</label>
+                    <input type="text" id="aviso-data" placeholder="Ex: 30/11/2026">
+                </div>
+                <div class="form-group">
+                    <label for="aviso-texto">Mensagem / Texto:</label>
+                    <textarea id="aviso-texto" rows="4" placeholder="Escreva o conteúdo do aviso..."></textarea>
+                </div>
+                <button onclick="criarAvisoNoProjeto()">Publicar Aviso</button>
+                <div id="aviso-msg" class="message"></div>
             </div>
-            
-            <div class="form-group" id="group-integrante-atribuicao">
-                <label for="select-integrante-atribuicao">Selecione o Integrante:</label>
-                <select id="select-integrante-atribuicao">
-                    <option value="">-- Selecione um Integrante --</option>
-                </select>
-            </div>
-            
-            <button onclick="enviarAtribuicaoTarefa()">Atribuir Tarefa</button>
-            <div id="atribuicao-msg" class="message"></div>
         </div>
     </div>
 
@@ -245,6 +282,29 @@
                 document.getElementById('form-cadastro').classList.remove('hidden');
                 document.getElementById('tab-login-btn').classList.remove('active');
                 document.getElementById('tab-cadastro-btn').classList.add('active');
+            }
+        }
+
+        // Alternar entre sub-abas de Tarefas/Equipe e Avisos dentro do projeto
+        function alternarSubAbaProjeto(aba) {
+            const btnTarefas = document.getElementById('subtab-tarefas-btn');
+            const btnAvisos = document.getElementById('subtab-avisos-btn');
+            const contTarefas = document.getElementById('aba-conteudo-tarefas');
+            const contAvisos = document.getElementById('aba-conteudo-avisos');
+
+            if (aba === 'avisos') {
+                btnTarefas.classList.remove('active');
+                btnAvisos.classList.add('active');
+                contTarefas.classList.add('hidden');
+                contAvisos.classList.remove('hidden');
+                if (idProjetoAtual !== null) {
+                    carregarAvisosProjeto(idProjetoAtual);
+                }
+            } else {
+                btnAvisos.classList.remove('active');
+                btnTarefas.classList.add('active');
+                contAvisos.classList.add('hidden');
+                contTarefas.classList.remove('hidden');
             }
         }
 
@@ -388,6 +448,9 @@
             document.getElementById('projetos-lista-section').classList.add('hidden');
             document.getElementById('projeto-detalhes-section').classList.remove('hidden');
 
+            // Sempre abre na aba principal ao entrar no projeto
+            alternarSubAbaProjeto('tarefas');
+
             document.getElementById('titulo-projeto-atual').innerText = `Projeto: ${projeto.nome}`;
 
             // Armazena as tarefas do projeto
@@ -412,8 +475,10 @@
             }
 
             const painelGerente = document.getElementById('painel-gerente-projeto');
+            const painelCriarAviso = document.getElementById('painel-criar-aviso-gerente');
             if (projeto.papel_usuario === 'Gerente') {
                 painelGerente.classList.remove('hidden');
+                painelCriarAviso.classList.remove('hidden');
                 const listaIntegrantes = document.getElementById('lista-integrantes-projeto');
                 listaIntegrantes.innerHTML = projeto.integrantes.length === 0 ? '<li>Nenhum integrante vinculado.</li>' : '';
                 
@@ -441,7 +506,11 @@
                 popularSelectsAtribuicao(projeto);
             } else {
                 painelGerente.classList.add('hidden');
+                painelCriarAviso.classList.add('hidden');
             }
+
+            // Atualiza a lista de avisos em segundo plano para já estar pronta na aba Avisos
+            carregarAvisosProjeto(idProjeto);
             
             // Re-aplica a lógica de exibir a interface de conclusão apenas se houver tarefa (feito anteriormente)
             const painelAtualizacao = document.getElementById('painel-atualizacao-tarefa');
@@ -460,6 +529,79 @@
                 } else {
                     painelAtualizacao.classList.add('hidden');
                 }
+            }
+        }
+
+        async function carregarAvisosProjeto(idProjeto) {
+            const usuarioLogado = localStorage.getItem('usuario_logado');
+            const listaAvisos = document.getElementById('lista-avisos-projeto');
+            if (!listaAvisos) return;
+
+            const resposta = await fetch(`/api/projetos/${idProjeto}/avisos?usuario_logado=${encodeURIComponent(usuarioLogado)}`);
+            const dados = await resposta.json();
+
+            listaAvisos.innerHTML = '';
+
+            if (!resposta.ok) {
+                listaAvisos.innerHTML = `<li>${dados.erro || 'Não foi possível carregar os avisos.'}</li>`;
+                return;
+            }
+
+            if (!Array.isArray(dados) || dados.length === 0) {
+                listaAvisos.innerHTML = '<li>Nenhum aviso publicado neste projeto.</li>';
+                return;
+            }
+
+            dados.forEach(a => {
+                const autorTexto = a.autor ? ` • Por: ${a.autor}` : '';
+                listaAvisos.innerHTML += `
+                    <li>
+                        <strong>${a.titulo}</strong>
+                        <div class="aviso-meta">Data: ${a.data || '-'}${autorTexto}</div>
+                        <div class="aviso-texto">${a.texto}</div>
+                    </li>
+                `;
+            });
+        }
+
+        async function criarAvisoNoProjeto() {
+            const titulo = document.getElementById('aviso-titulo').value.trim();
+            const data = document.getElementById('aviso-data').value.trim();
+            const texto = document.getElementById('aviso-texto').value.trim();
+            const usuarioLogado = localStorage.getItem('usuario_logado');
+
+            if (!titulo || !texto) {
+                mostrarMensagem('aviso-msg', 'Preencha título e texto do aviso.', 'error');
+                return;
+            }
+
+            if (!idProjetoAtual) {
+                mostrarMensagem('aviso-msg', 'Nenhum projeto selecionado.', 'error');
+                return;
+            }
+
+            const resposta = await fetch('/api/avisos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    usuario_logado: usuarioLogado,
+                    id_projeto: idProjetoAtual,
+                    titulo,
+                    texto,
+                    data
+                })
+            });
+
+            const dados = await resposta.json();
+
+            if (resposta.ok) {
+                mostrarMensagem('aviso-msg', dados.mensagem || 'Aviso publicado com sucesso!', 'success');
+                document.getElementById('aviso-titulo').value = '';
+                document.getElementById('aviso-data').value = '';
+                document.getElementById('aviso-texto').value = '';
+                await carregarAvisosProjeto(idProjetoAtual);
+            } else {
+                mostrarMensagem('aviso-msg', dados.erro || 'Erro ao publicar aviso.', 'error');
             }
         }
 
