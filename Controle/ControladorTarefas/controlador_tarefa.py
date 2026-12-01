@@ -4,8 +4,8 @@ Gerencia criacao, validacao de dependencias via grafo (prevencao de ciclos),
 atribuicao manual/automatica e conclusao de tarefas com relatorio no PostgreSQL.
 """
 
-from Dominio.Projeto.Tarefa.tarefa import Tarefa
-from Dominio.Algoritmos.BalanceadorGrafos.balanceador_carga import BalanceadorCarga
+from Projeto.Tarefa.tarefa import Tarefa
+from Algoritmos.BalanceadorGrafos.balanceador_carga import BalanceadorCarga
 
 
 class ControladorTarefa:

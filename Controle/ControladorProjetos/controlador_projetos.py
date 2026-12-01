@@ -4,8 +4,8 @@ Gerencia criacao de projetos, associacao N:M de integrantes, publicacao no mural
 e calculo de metricas de andamento do projeto (HU 2).
 """
 
-from Dominio.Projeto.projeto import Projeto
-from Dominio.Projeto.Aviso.aviso import Aviso
+from Projeto.projeto import Projeto
+from Projeto.Aviso.aviso import Aviso
 
 
 class ControladorProjeto:

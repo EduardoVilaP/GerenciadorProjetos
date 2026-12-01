@@ -10,11 +10,11 @@ import os
 os.environ["PGLOCALEDIR"] = "none"
 
 import psycopg2
-from Dominio.Equipe.Gerente.gerente import Gerente
-from Dominio.Equipe.Integrante.integrante import Integrante
-from Dominio.Projeto.projeto import Projeto
-from Dominio.Projeto.Tarefa.tarefa import Tarefa
-from Dominio.Projeto.Aviso.aviso import Aviso
+from Equipe.Gerente.gerente import Gerente
+from Equipe.Integrante.integrante import Integrante
+from Projeto.projeto import Projeto
+from Projeto.Tarefa.tarefa import Tarefa
+from Projeto.Aviso.aviso import Aviso
 
 
 class BancoDados:
@@ -35,7 +35,7 @@ class BancoDados:
             port=os.getenv("DB_PORT", "5432"),
             database=os.getenv("DB_NAME", "gerenciador_projetos"),
             user=os.getenv("DB_USER", "postgres"),
-            password=os.getenv("DB_PASSWORD", "postgres")
+            password=os.getenv("DB_PASSWORD", "1234")
         )
         # Desativa autocommit para permitir controle manual de transacoes (commit/rollback)
         self.__conexao.autocommit = False
